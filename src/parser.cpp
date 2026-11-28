@@ -1,5 +1,6 @@
 #include "parser.h"
 #include "symbol_table.h"
+#include "code_gen.h" 
 #include <iostream>
 #include <cstdlib>
 
@@ -28,9 +29,12 @@ void eat(string type) {
     }
 }
 
-// Forward declarations
-void program(); void st(); void ws(); void cst(); void slist(); 
-void ds(); void as_stmt(); void ex(); void ex_prime(); void t(); void t_prime(); void f();
+// Forward declarations (Expressions now return string for TAC)
+void program(); void st(); void ws(); void cst(); void slist();
+void ds(); void as_stmt();
+string ex(); string ex_prime(string left);
+string t(); string t_prime(string left);
+string f();
 
 void program() {
     while (currentToken.type != "EOF") { st(); }
@@ -46,20 +50,34 @@ void st() {
     else error("Unexpected token in statement: " + currentToken.type);
 }
 
-void ws() { 
-    eat("JABTAK"); 
-    eat("LPAREN"); 
-    ex(); 
-    eat("RPAREN"); 
-    cst(); 
+void ws() {
+    string L_start = newLabel();
+    string L_body = newLabel();
+    string L_end = newLabel();
+
+    emit(L_start + ":");
+    eat("JABTAK");
+    eat("LPAREN");
+
+    string condition = ex(); // Evaluate condition
+
+    emit("if " + condition + " != 0 goto " + L_body);
+    emit("goto " + L_end);
+
+    emit(L_body + ":");
+    eat("RPAREN");
+    cst();
+    
+    emit("goto " + L_start); // Jump back to start
+    emit(L_end + ":");       // End label
 }
 
-void cst() { 
-    eat("SHRO"); 
+void cst() {
+    eat("SHRO");
     currentScope++;
-    slist(); 
+    slist();
     currentScope--;
-    eat("KHTAM"); 
+    eat("KHTAM");
 }
 
 void slist() {
@@ -71,60 +89,93 @@ void slist() {
     }
 }
 
-void ds() { 
-    string varType = currentToken.value; 
-    eat(currentToken.type); 
-    
-    string varName = currentToken.value; 
-    eat("ID"); 
-    
-    insertSymbol(varName, varType); 
+void ds() {
+    string varType = currentToken.value;
+    eat(currentToken.type);
+    string varName = currentToken.value;
+    eat("ID");
+    insertSymbol(varName, varType);
 }
 
-void as_stmt() { 
+void as_stmt() {
     string varName = currentToken.value;
-    eat("ID"); 
-    
+    eat("ID");
+
     if (lookupSymbol(varName) == "UNDEFINED") {
         error("Variable '" + varName + "' is not declared.");
     }
-    
+
     eat("MELADO");
-    ex(); 
+    
+    string result = ex();
+    emit(varName + " = " + result);
 }
 
-void ex() { t(); ex_prime(); }
 
-void ex_prime() {
-    if (currentToken.type == "PLUS") { eat("PLUS"); t(); ex_prime(); }
-    else if (currentToken.type == "MINUS") { eat("MINUS"); t(); ex_prime(); }
+string ex() {
+    string left = t();
+    return ex_prime(left);
 }
 
-void t() { f(); t_prime(); }
-
-void t_prime() {
-    if (currentToken.type == "MULT") { eat("MULT"); f(); t_prime(); }
-    else if (currentToken.type == "DIV") { eat("DIV"); f(); t_prime(); }
+string ex_prime(string left) {
+    if (currentToken.type == "PLUS") {
+        eat("PLUS");
+        string right = t();
+        string res = newTemp();
+        emit(res + " = " + left + " + " + right);
+        return ex_prime(res);
+    } else if (currentToken.type == "MINUS") {
+        eat("MINUS");
+        string right = t();
+        string res = newTemp();
+        emit(res + " = " + left + " - " + right);
+        return ex_prime(res);
+    }
+    return left;
 }
 
-void f() {
+string t() {
+    string left = f();
+    return t_prime(left);
+}
+
+string t_prime(string left) {
+    if (currentToken.type == "MULT") {
+        eat("MULT");
+        string right = f();
+        string res = newTemp();
+        emit(res + " = " + left + " * " + right);
+        return t_prime(res);
+    } else if (currentToken.type == "DIV") {
+        eat("DIV");
+        string right = f();
+        string res = newTemp();
+        emit(res + " = " + left + " / " + right);
+        return t_prime(res);
+    }
+    return left;
+}
+
+string f() {
     if (currentToken.type == "ID") {
         string varName = currentToken.value;
         if (lookupSymbol(varName) == "UNDEFINED") {
             error("Variable '" + varName + "' is not declared.");
         }
         eat("ID");
-    }
-    else if (currentToken.type == "LT") {
+        return varName;
+    } else if (currentToken.type == "LT") {
+        string val = currentToken.value;
         eat("LT");
-    }
-    else if (currentToken.type == "LPAREN") { 
-        eat("LPAREN"); 
-        ex(); 
-        eat("RPAREN"); 
-    }
-    else {
+        return val;
+    } else if (currentToken.type == "LPAREN") {
+        eat("LPAREN");
+        string res = ex();
+        eat("RPAREN");
+        return res;
+    } else {
         error("Unexpected token in factor: " + currentToken.type);
+        return "";
     }
 }
 
