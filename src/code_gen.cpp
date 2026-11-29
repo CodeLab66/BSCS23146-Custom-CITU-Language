@@ -1,28 +1,33 @@
 #include "code_gen.h"
 #include <iostream>
-
 using namespace std;
 
+vector<TAC> tacList;
 int tempCount = 0;
-int labelCount = 0;
-vector<string> tacCode;
 
 string newTemp() {
-    return "t" + to_string(++tempCount);
+    tempCount++;
+    return "t" + to_string(tempCount);
 }
 
-string newLabel() {
-    return "L" + to_string(++labelCount);
+void emit(string result, string op, string arg1, string arg2) {
+    TAC t;
+    t.result = result;
+    t.op = op;
+    t.arg1 = arg1;
+    t.arg2 = arg2;
+    tacList.push_back(t);
 }
 
-void emit(string instruction) {
-    tacCode.push_back(instruction);
-}
-
-void printTAC() {
-    cout << "\n--- Phase 4: Intermediate Code (TAC) ---" << endl;
-    for (int i = 0; i < tacCode.size(); i++) {
-        cout << tacCode[i] << endl;
+void printTAC(vector<TAC>& list, string title) {
+    cout << "\n--- " << title << " ---" << endl;
+    for (int i = 0; i < list.size(); i++) {
+        TAC t = list[i];
+        if (t.op == "=") {
+            cout << t.result << " = " << t.arg1 << endl;
+        } else {
+            cout << t.result << " = " << t.arg1 << " " << t.op << " " << t.arg2 << endl;
+        }
     }
-    cout << "----------------------------------------" << endl;
+    cout << "--------------------------" << endl;
 }

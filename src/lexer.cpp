@@ -74,7 +74,7 @@ void tokenize(string sourceCode, vector<Token>& tokens) {
         if (isalpha(c) || c == '_') {
             handleIdentifierOrKeyword(sourceCode, tokens);
         } else if (c == '\n') {
-            advance(sourceCode); // Just skip the newline and move to the next line
+            advance(sourceCode);
         } else if (isdigit(c)) {
             handleNumber(sourceCode, tokens);
         } else if (c == '+') { advance(sourceCode); Token t; t.type="PLUS"; t.value="+"; t.line=currentLine; tokens.push_back(t); }
