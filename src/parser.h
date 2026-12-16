@@ -1,10 +1,7 @@
-#ifndef PARSER_H
-#define PARSER_H
+#pragma once
 
-#include <vector>
+#include "ast.h"
 #include "lexer.h"
-using namespace std;
 
-void parse(vector<Token> tokens);
-
-#endif
+// Phase 2: receives tokens only; builds a syntax tree, never emits TAC.
+Ast parse(const std::vector<Token>& tokens);

@@ -1,0 +1,36 @@
+Program @1:37
+  Declaration a : int16 @2:1
+  Declaration b : int32 @3:1
+  Declaration quantity : uint16 @4:1
+  Declaration total : uint32 @5:1
+  Declaration price : float @6:1
+  Declaration cost : float @7:1
+  Declaration grade : char @8:1
+  Assignment a @9:1
+    Binary + @9:12
+      Number 2 @9:10
+      Binary * @9:16
+        Number 3 @9:14
+        Number 4 @9:18
+  Assignment b @10:1
+    Binary / @10:18
+      Binary + @10:13
+        Identifier a @10:11
+        Number 6 @10:15
+      Number 2 @10:20
+  Assignment quantity @11:1
+    Number 3 @11:17
+  Assignment total @12:1
+    Binary * @12:23
+      Identifier quantity @12:14
+      Identifier b @12:25
+  Assignment price @13:1
+    FloatLiteral 2.5 @13:14
+  Assignment cost @14:1
+    Binary + @14:30
+      Binary * @14:22
+        Identifier quantity @14:13
+        Identifier price @14:24
+      FloatLiteral 0.25 @14:32
+  Assignment grade @15:1
+    Character 'A' @15:14

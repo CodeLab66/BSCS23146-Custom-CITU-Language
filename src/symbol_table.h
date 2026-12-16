@@ -1,23 +1,45 @@
-#ifndef SYMBOL_TABLE_H
-#define SYMBOL_TABLE_H
+#pragma once
 
-#include <string>
+#include "ast.h"
+#include <unordered_map>
 #include <vector>
-using namespace std;
 
 struct Symbol {
-    string name;
-    string type;
-    int scope;
+    int id;
+    std::string name;
+    DataType type;
+    int scopeId;
+    Location declaration;
 };
 
-// Global Symbol Table variables
-extern vector<Symbol> symbolTable;
-extern int currentScope;
+struct Scope {
+    int id;
+    int parent;
+    int depth;
+};
 
-// Functions
-void insertSymbol(string name, string type);
-string lookupSymbol(string name);
-void printSymbolTable();
+class SymbolTable {
+    struct ActiveScope {
+        int id;
+        std::unordered_map<std::string, int> bindings;
+    };
+    std::vector<Scope> scopes_;
+    std::vector<Symbol> symbols_;
+    std::vector<ActiveScope> active_;
+public:
+    SymbolTable();
+    int enterScope();
+    void leaveScope();
+    int currentScope() const;
+    int insertSymbol(const std::string& name, DataType type, Location loc);
+    const Symbol& lookupSymbol(const std::string& name, Location loc) const;
+    const Symbol& byId(int id) const;
+    const std::vector<Symbol>& symbols() const {
+        return symbols_;
+    }
+    const std::vector<Scope>& scopes() const {
+        return scopes_;
+    }
 
-#endif
+    std::string format() const;
+};

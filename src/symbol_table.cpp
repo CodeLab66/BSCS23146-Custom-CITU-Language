@@ -1,42 +1,70 @@
 #include "symbol_table.h"
-#include <iostream>
+#include <sstream>
+#include <iomanip>
 
 using namespace std;
 
-vector<Symbol> symbolTable;
-int currentScope = 0;
-
-void insertSymbol(string name, string type) {
-    // Check for redeclaration in the CURRENT scope only
-    for (int i = symbolTable.size() - 1; i >= 0; i--) {
-        if (symbolTable[i].name == name && symbolTable[i].scope == currentScope) {
-            cout << "Semantic Error: Variable '" << name << "' is already declared in this scope." << endl;
-            exit(1);
-        }
-    }
-
-    Symbol s;
-    s.name = name;
-    s.type = type;
-    s.scope = currentScope;
-    symbolTable.push_back(s);
+SymbolTable::SymbolTable() {
+    enterScope();
 }
 
-string lookupSymbol(string name) {
-    // Search backwards to handle scoping (inner scopes shadow outer scopes)
-    for (int i = symbolTable.size() - 1; i >= 0; i--) {
-        if (symbolTable[i].name == name) {
-            return symbolTable[i].type;
-        }
-    }
-    return "UNDEFINED";
+int SymbolTable::enterScope() {
+    const int id = static_cast<int>(scopes_.size());
+    int parent = active_.empty() ? -1 : active_.back().id;
+    scopes_.push_back({id, parent, static_cast<int>(active_.size())});
+    active_.push_back({id, {}});
+    return id;
 }
 
-void printSymbolTable() {
-    cout << "\n--- Symbol Table ---" << endl;
-    cout << "Name\tType\tScope" << endl;
-    for (int i = 0; i < symbolTable.size(); i++) {
-        cout << symbolTable[i].name << "\t" << symbolTable[i].type << "\t" << symbolTable[i].scope << endl;
+void SymbolTable::leaveScope() {
+    if (active_.size() <= 1) {
+        throw logic_error("Cannot leave global scope.");
     }
-    cout << "--------------------" << endl;
+    active_.pop_back(); // closed scope no longer participates in name lookup
+}
+
+int SymbolTable::currentScope() const {
+    return active_.back().id;
+}
+
+int SymbolTable::insertSymbol(const string& name, DataType type, Location loc) {
+    auto& bindings = active_.back().bindings;
+    if (bindings.count(name)) {
+        throw CompileError(loc, "Redeclaration of '" + name + "' in the same scope.");
+    }
+    int id = static_cast<int>(symbols_.size());
+    symbols_.push_back({id, name, type, currentScope(), loc});
+    bindings.emplace(name, id);
+    return id;
+}
+
+const Symbol& SymbolTable::lookupSymbol(const string& name, Location loc) const {
+    for (auto it = active_.rbegin(); it != active_.rend(); ++it) {
+        auto found = it->bindings.find(name);
+        if (found != it->bindings.end()) {
+            return byId(found->second);
+        }
+    }
+    throw CompileError(loc, "Undeclared or out-of-scope variable '" + name + "'.");
+}
+
+const Symbol& SymbolTable::byId(int id) const {
+    return symbols_.at(static_cast<size_t>(id));
+}
+
+string SymbolTable::format() const {
+    ostringstream out;
+    // Each declaration has a unique ID, even when its name is shadowed.
+    out << left << setw(5) << "ID" << setw(18) << "Name"
+        << setw(10) << "Type" << setw(9) << "Scope"
+        << setw(9) << "Parent" << setw(8) << "Line" << "Column\n";
+    out << string(65, '-') << '\n';
+    for (const auto& s : symbols_) {
+        const auto& scope = scopes_.at(static_cast<size_t>(s.scopeId));
+        out << setw(5) << s.id << setw(18) << s.name
+            << setw(10) << typeName(s.type) << setw(9) << s.scopeId
+            << setw(9) << (scope.parent < 0 ? "-" : to_string(scope.parent))
+            << setw(8) << s.declaration.line << s.declaration.column << '\n';
+    }
+    return out.str();
 }

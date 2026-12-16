@@ -1,0 +1,24 @@
+declare int16 i
+declare int16 total
+declare int16 j
+i = 3
+total = 0
+j = 99
+L1:
+t1 = i > 0
+ifFalse t1 goto L2
+declare int16 j#3
+j#3 = 2
+L3:
+t2 = j#3 != 0
+ifFalse t2 goto L4
+t3 = total + 1
+total = t3
+t4 = j#3 - 1
+j#3 = t4
+goto L3
+L4:
+t5 = i - 1
+i = t5
+goto L1
+L2:

@@ -1,23 +1,16 @@
-#ifndef CODEGEN_H
-#define CODEGEN_H
+#pragma once
 
-#include <string>
+#include "symbol_table.h"
 #include <vector>
-using namespace std;
 
+// Quadruple form; unused fields are empty.
 struct TAC {
-    string result;
-    string op;
-    string arg1;
-    string arg2;
+    std::string op;
+    std::string arg1;
+    std::string arg2;
+    std::string result;
 };
 
-extern vector<TAC> tacList;
-extern int tempCount;
-
-string newTemp();
-void emit(string result, string op, string arg1, string arg2);
-void printTAC(vector<TAC>& list, string title);
-void optimizeTAC(vector<TAC>& tacList); // Added optimization function here
-
-#endif
+// Phase 4: consumes the validated AST and its resolved symbol table.
+std::vector<TAC> generateTAC(const AstNode& ast, const SymbolTable& symbols);
+std::string formatTAC(const std::vector<TAC>& instructions);
