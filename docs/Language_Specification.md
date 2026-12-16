@@ -1,7 +1,7 @@
 # CITU language specification
 
 Scope: Phase 1 (lexical analysis), Phase 2 (syntax analysis), Phase 3 (semantic
-analysis), Phase 4 (raw intermediate code generation). No further compiler
+analysis), Phase 4 (intermediate and target assembly generation). No further compiler
 phases are part of this project.
 
 ## Vocabulary
@@ -94,5 +94,7 @@ khtam
 Source code is hardcoded in main.cpp. Each phase receives its previous phase's
 output in memory. The parser creates one AST. Semantic analysis annotates that
 same AST with resolved symbol IDs and expression types while building the
-symbol table. The intermediate code generator consumes both. The compiler
-saves its output files in output/programN and stops at the first error.
+symbol table. The intermediate code generator consumes both. Target code
+generation translates the TAC to x86-64 assembly, including checks for
+variable-dependent arithmetic and range errors. The compiler saves its
+output files in output/programN and stops at the first compilation error.

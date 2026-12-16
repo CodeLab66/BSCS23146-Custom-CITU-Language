@@ -6,6 +6,7 @@
 #include "parser.h"
 #include "semantic_analyzer.h"
 #include "code_gen.h"
+#include "target_codegen.h"
 
 using namespace std;
 namespace fs = filesystem;
@@ -13,62 +14,48 @@ namespace fs = filesystem;
 int compileProgram(const string& sourceCode, const string& programName);
 
 int main() {
-    int programNumber = 1;
+    // Change this number to compile a different sample.
+    int programNumber = 2;
 
-    string program1 = R"(// Arithmetic and all six data types
-    int16 a
-    int32 b
-    uint16 quantity
-    uint32 total
-    float price
-    float cost
-    char grade
-    a madalo 2 + 3 * 4
-    b madalo (a + 6) / 2
-    quantity madalo 3
-    total madalo quantity * b
-    price madalo 2.5
-    cost madalo quantity * price + 0.25
-    grade madalo 'A'
+    string program1 = 
+    R"(int16 x
+    float y
+    char c
+    x madalo 2 + 3 * 4
+    y madalo x + 2.5
+    c madalo 'A'
     )";
 
-    string program2 = R"(// Nested loops and variable scopes
-    int16 i
-    int16 total
-    int16 j
-    i madalo 3
-    total madalo 0
-    j madalo 99
-    jabtak (i > 0) shro
-        int16 j
-        j madalo 2
-        jabtak (j != 0) shro
-            total madalo total + 1
-            j madalo j - 1
-        khtam
-        i madalo i - 1
-    khtam
-    )";
+    string program2 = R"(
+int16 i; i madalo 5; 
+int16 sum
+i madalo 3
+jabtak (i > 0) 
+shro
+    sum madalo sum + i
+    i madalo i - 1
+khtam
+)";
 
-    string program3 = R"(// Lexical error: invalid character
+    string program3 = R"(
+int16 x
+x madalo @
+)";
+
+    string program4 = R"(
+int16 x
+x madalo 3
+jabtak (x > 0) shro
+    x madalo x - 1
+)";
+
+    string program5 = R"(
+shro
     int16 x
-    x madalo @
-    )";
-
-    string program4 = R"(// Syntax error: missing khtam
-    int16 x
-    x madalo 3
-    jabtak (x > 0) shro
-        x madalo x - 1
-    )";
-
-    string program5 = R"(// Semantic error: x is out of scope
-    shro
-        int16 x
-        x madalo 5
-    khtam
-    x madalo 10
-    )";
+    x madalo 5
+khtam
+x madalo 10
+)";
 
     switch (programNumber) {
         case 1:
@@ -110,7 +97,7 @@ int compileProgram(const string& sourceCode, const string& programName) {
 
         // Remove old compiler outputs so a failed run cannot leave stale results.
         for (const char* name : {"01-tokens.txt", "02-ast.txt",
-                                "03-symbol-table.txt", "04-tac.txt", "errors.txt"}) {
+                                "03-symbol-table.txt", "04-tac.txt", "04-assembly.s", "errors.txt"}) {
             fs::remove(folder / name);
         }
 
@@ -132,6 +119,10 @@ int compileProgram(const string& sourceCode, const string& programName) {
         phase = "Intermediate code generation";
         vector<TAC> tac = generateTAC(*ast, symbols);
         saveText(folder / "04-tac.txt", formatTAC(tac));
+
+        phase = "Assembly generation";
+        string assembly = generateAssembly(tac);
+        saveText(folder / "04-assembly.s", assembly);
 
         cout << "Output saved in " << folder.string() << '\n';
         return 0;
