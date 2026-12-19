@@ -1,16 +1,10 @@
 declare int16 x
-declare int16 a
-declare float f
+declare float y
+declare char c
 t1 = 3 * 4
 t2 = 2 + t1
 x = t2
-t3 = x + 7
-a = t3
-t4 = 1.5 f+ 2.5
-f = t4
-L1:
-t5 = 2 < 1
-ifFalse t5 goto L2
-x = 3
-goto L1
-L2:
+t3 = I2F x
+t4 = t3 f+ 2.5
+y = t4
+c = 'A'

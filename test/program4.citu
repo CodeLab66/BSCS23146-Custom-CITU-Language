@@ -1,0 +1,5 @@
+int16 x
+x madalo 3
+
+jabtak (x > 0) shro
+    x madalo x - 1

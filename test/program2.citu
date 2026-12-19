@@ -1,0 +1,10 @@
+int16 i
+int16 sum
+
+i madalo 2
+
+jabtak (i > 0)
+shro
+    sum madalo sum + i
+    i madalo i - 1
+khtam

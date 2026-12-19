@@ -1,25 +1,16 @@
 Program @1:1
   Declaration x : int16 @1:1
-  Declaration a : int16 @2:5
-  Declaration f : float @3:5
-  Assignment x @4:5
-    Binary + @4:16
-      Number 2 @4:14
-      Binary * @4:20
-        Number 3 @4:18
-        Number 4 @4:22
-  Assignment a @5:5
-    Binary + @5:16
-      Identifier x @5:14
-      Number 7 @5:18
-  Assignment f @6:5
-    Binary + @6:18
-      FloatLiteral 1.5 @6:14
-      FloatLiteral 2.5 @6:20
-  While @7:5
-    Binary < @7:15
-      Number 2 @7:13
-      Number 1 @7:17
-    Block @7:20
-      Assignment x @8:9
-        Number 3 @8:18
+  Declaration y : float @2:1
+  Declaration c : char @3:1
+  Assignment x @5:1
+    Binary + @5:12
+      Number 2 @5:10
+      Binary * @5:16
+        Number 3 @5:14
+        Number 4 @5:18
+  Assignment y @6:1
+    Binary + @6:12
+      Identifier x @6:10
+      FloatLiteral 2.5 @6:14
+  Assignment c @7:1
+    Character 'A' @7:10

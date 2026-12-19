@@ -8,6 +8,7 @@
 #include "code_gen.h"
 #include "target_codegen.h"
 #include "optimizer.h"
+#include <iterator>
 
 using namespace std;
 namespace fs = filesystem;
@@ -15,65 +16,58 @@ namespace fs = filesystem;
 int compileProgram(const string& sourceCode, const string& programName);
 
 int main() {
-    // Change this number to compile a different sample.
-    int programNumber = 1;
 
-    string program1 = 
-    R"(int16 x
-    int16 a
-    float f
-    x madalo 2 + 3 * 4
-    a madalo x + 7
-    f madalo 1.5 + 2.5
-    jabtak (2 < 1) shro
-        x madalo 3
-    khtam
-    )";
+    cout << "=================================\n";
+    cout << "         CITU COMPILER\n";
+    cout << "=================================\n";
 
-    string program2 = R"(int16 i; i madalo 5; 
-    int16 sum
-    i madalo 2
-    jabtak (i > 0) 
-    shro
-        sum madalo sum + i
-        i madalo i - 1
-    khtam
-    )";
+    string programNumber;
 
-    string program3 = R"(
-    int16 x
-    x madalo @
-    )";
+    cout << "Enter program number: ";
+    getline(cin, programNumber);
 
-    string program4 = R"(
-    int16 x
-    x madalo 3
-    jabtak (x > 0) shro
-        x madalo x - 1
-    )";
+    // Validate program number.
+    if (programNumber.empty() ||
+        programNumber.find_first_not_of(
+            "0123456789"
+        ) != string::npos) {
 
-    string program5 = R"(
-    shro
-        int16 x
-        x madalo 5
-    x madalo 10
-    )";
-
-    switch (programNumber) {
-        case 1:
-            return compileProgram(program1, "program1");
-        case 2:
-            return compileProgram(program2, "program2");
-        case 3:
-            return compileProgram(program3, "program3");
-        case 4:
-            return compileProgram(program4, "program4");
-        case 5:
-            return compileProgram(program5, "program5");
-        default:
-            cerr << "Choose a program number from 1 to 5.\n";
-            return 1;
+        cerr << "Invalid program number.\n";
+        return 1;
     }
+
+    // Construct program name and file path.
+    string programName = "program" + programNumber;
+
+    fs::path filePath = fs::path("test") / (programName + ".citu");
+
+    // Open the source file.
+    ifstream file(filePath, ios::binary);
+
+    if (!file) {
+        cerr << "Error: Cannot open "
+             << filePath.string() << '\n';
+
+        return 1;
+    }
+
+    // Read the complete source file.
+    string sourceCode(
+        (istreambuf_iterator<char>(file)),
+        istreambuf_iterator<char>()
+    );
+
+    if (file.bad()) {
+        cerr << "Error reading source file.\n";
+        return 1;
+    }
+
+    file.close();
+
+    cout << "\nCompiling " << filePath.string()
+         << "...\n";
+
+    return compileProgram(sourceCode, programName);
 }
 
 // Save a compiler output as a text file.
