@@ -9,6 +9,8 @@ struct TAC {
     std::string arg1;
     std::string arg2;
     std::string result;
+
+    DataType resultType = DataType::Unknown;
 };
 
 // Phase 4: consumes the validated AST and its resolved symbol table.

@@ -20,11 +20,14 @@ int main() {
 
     string program1 = 
     R"(int16 x
-    float y
-    char c
+    int16 a
+    float f
     x madalo 2 + 3 * 4
-    y madalo x + 2.5
-    c madalo 'A'
+    a madalo x + 7
+    f madalo 1.5 + 2.5
+    jabtak (2 < 1) shro
+        x madalo 3
+    khtam
     )";
 
     string program2 = R"(int16 i; i madalo 5; 

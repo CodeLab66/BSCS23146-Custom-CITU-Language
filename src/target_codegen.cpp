@@ -89,7 +89,10 @@ class AssemblyGenerator {
                      t.result.find('#') == string::npos) {
                 string type = "integer";
 
-                if (isFloatOperation(t.op)) {
+                if (t.resultType != DataType::Unknown) {
+                    type = typeName(t.resultType);
+                }
+                else if (isFloatOperation(t.op)) {
                     type = "float";
                 }
                 else if (isComparison(t.op) ||

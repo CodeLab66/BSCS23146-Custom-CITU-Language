@@ -26,8 +26,16 @@ class Generator {
         return "%" + s.name + "#" + to_string(s.id);
     }
 
-    void emit(string op, string arg1, string arg2, string result) {
-        instructions.push_back({move(op), move(arg1), move(arg2), move(result)});
+    void emit(string op, string arg1,
+        string arg2, string result,
+        DataType resultType = DataType::Unknown) {
+        instructions.push_back({
+            move(op),
+            move(arg1),
+            move(arg2),
+            move(result),
+            resultType
+        });
     }
 
     string promoteToFloat(string operand, DataType type) {
@@ -35,7 +43,7 @@ class Generator {
             return operand;
         }
         auto temp = newTemp();
-        emit("I2F", operand, "", temp);
+        emit("I2F", operand, "", temp, DataType::Float);
         return temp;
     }
 
@@ -50,7 +58,7 @@ class Generator {
             case NodeKind::Unary: {
                 auto arg = expression(*node.children.at(0));
                 auto temp = newTemp();
-                emit((node.type == DataType::Float ? "fu" : "u") + node.value, arg, "", temp);
+                emit((node.type == DataType::Float ? "fu" : "u") + node.value, arg, "", temp, node.type);
                 return temp;
             }
             case NodeKind::Binary: {
@@ -66,7 +74,7 @@ class Generator {
                     right = promoteToFloat(right, rhs.type);
                 }
                 auto temp = newTemp();
-                emit((floating ? "f" : "") + node.value, left, right, temp);
+                emit((floating ? "f" : "") + node.value, left, right, temp, node.type);
                 return temp;
             }
             default:
