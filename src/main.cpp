@@ -7,6 +7,7 @@
 #include "semantic_analyzer.h"
 #include "code_gen.h"
 #include "target_codegen.h"
+#include "optimizer.h"
 
 using namespace std;
 namespace fs = filesystem;
@@ -15,7 +16,7 @@ int compileProgram(const string& sourceCode, const string& programName);
 
 int main() {
     // Change this number to compile a different sample.
-    int programNumber = 5;
+    int programNumber = 1;
 
     string program1 = 
     R"(int16 x
@@ -101,26 +102,49 @@ int compileProgram(const string& sourceCode, const string& programName) {
 
         // Phase 1: Source -> Tokens
         vector<Token> tokens = tokenize(sourceCode);
-        saveText(folder / "01-tokens.txt", formatTokens(tokens));
+        saveText(
+            folder / "01-tokens.txt", formatTokens(tokens)
+        );
 
         // Phase 2: Tokens -> AST
         phase = "Syntax analysis";
         Ast ast = parse(tokens);
-        saveText(folder / "02-ast.txt", formatAST(*ast));
+        saveText(
+            folder / "02-ast.txt", formatAST(*ast)
+        );
 
         // Phase 3: AST -> Type and scope validation + Symbol table
         phase = "Semantic analysis";
         SymbolTable symbols = analyze(*ast);
-        saveText(folder / "03-symbol-table.txt", symbols.format());
+        saveText(
+            folder / "03-symbol-table.txt", symbols.format()
+        );
 
         // Phase 4: Validated AST + Symbol table -> Intermediate code
         phase = "Intermediate code generation";
         vector<TAC> tac = generateTAC(*ast, symbols);
-        saveText(folder / "04-tac.txt", formatTAC(tac));
+        saveText(
+            folder / "04-tac.txt", formatTAC(tac)
+        );
 
         phase = "Assembly generation";
         string assembly = generateAssembly(tac);
-        saveText(folder / "04-assembly.s", assembly);
+        saveText(
+            folder / "04-assembly.s", assembly
+        );
+
+        phase = "Code optimization";
+        vector<TAC> optimizedTAC = optimizeTAC(tac);
+        saveText(
+            folder / "05-optimized-tac.txt",
+            formatTAC(optimizedTAC)
+        );
+
+        phase = "Optimized assembly generation";
+        string optimizedAssembly = generateAssembly(optimizedTAC);
+        saveText(
+            folder / "05-optimized-assembly.s", optimizedAssembly
+        );
 
         cout << "Output saved in " << folder.string() << '\n';
         return 0;
