@@ -1,7 +1,7 @@
 declare int16 i
 i = 5
 declare int16 sum
-i = 3
+i = 2
 L1:
 t1 = i > 0
 ifFalse t1 goto L2

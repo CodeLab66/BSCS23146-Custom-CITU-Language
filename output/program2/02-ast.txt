@@ -1,20 +1,20 @@
 Program @1:1
-  Declaration i : int16 @2:1
-  Assignment i @2:10
-    Number 5 @2:19
-  Declaration sum : int16 @3:1
-  Assignment i @4:1
-    Number 3 @4:10
-  While @5:1
-    Binary > @5:11
-      Identifier i @5:9
-      Number 0 @5:13
-    Block @6:1
-      Assignment sum @7:5
-        Binary + @7:20
-          Identifier sum @7:16
-          Identifier i @7:22
-      Assignment i @8:5
-        Binary - @8:16
-          Identifier i @8:14
-          Number 1 @8:18
+  Declaration i : int16 @1:1
+  Assignment i @1:10
+    Number 5 @1:19
+  Declaration sum : int16 @2:5
+  Assignment i @3:5
+    Number 2 @3:14
+  While @4:5
+    Binary > @4:15
+      Identifier i @4:13
+      Number 0 @4:17
+    Block @5:5
+      Assignment sum @6:9
+        Binary + @6:24
+          Identifier sum @6:20
+          Identifier i @6:26
+      Assignment i @7:9
+        Binary - @7:20
+          Identifier i @7:18
+          Number 1 @7:22

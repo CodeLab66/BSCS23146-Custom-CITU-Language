@@ -15,7 +15,7 @@ int compileProgram(const string& sourceCode, const string& programName);
 
 int main() {
     // Change this number to compile a different sample.
-    int programNumber = 2;
+    int programNumber = 5;
 
     string program1 = 
     R"(int16 x
@@ -26,36 +26,34 @@ int main() {
     c madalo 'A'
     )";
 
-    string program2 = R"(
-int16 i; i madalo 5; 
-int16 sum
-i madalo 3
-jabtak (i > 0) 
-shro
-    sum madalo sum + i
-    i madalo i - 1
-khtam
-)";
+    string program2 = R"(int16 i; i madalo 5; 
+    int16 sum
+    i madalo 2
+    jabtak (i > 0) 
+    shro
+        sum madalo sum + i
+        i madalo i - 1
+    khtam
+    )";
 
     string program3 = R"(
-int16 x
-x madalo @
-)";
+    int16 x
+    x madalo @
+    )";
 
     string program4 = R"(
-int16 x
-x madalo 3
-jabtak (x > 0) shro
-    x madalo x - 1
-)";
+    int16 x
+    x madalo 3
+    jabtak (x > 0) shro
+        x madalo x - 1
+    )";
 
     string program5 = R"(
-shro
-    int16 x
-    x madalo 5
-khtam
-x madalo 10
-)";
+    shro
+        int16 x
+        x madalo 5
+    x madalo 10
+    )";
 
     switch (programNumber) {
         case 1:

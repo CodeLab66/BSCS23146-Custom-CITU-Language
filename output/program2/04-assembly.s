@@ -38,8 +38,8 @@ citu_program:
     # declare int16 sum
     mov WORD PTR [rip + citu_v1_sum], 0
 
-    # i = 3
-    mov rax, 3
+    # i = 2
+    mov rax, 2
     cmp rax, -32768
     jl .L_citu_error
     mov rcx, 32767

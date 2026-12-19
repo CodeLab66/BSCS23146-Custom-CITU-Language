@@ -1,4 +1,4 @@
 ID   Name              Type      Scope    Parent   Line    Column
 -----------------------------------------------------------------
-0    i                 int16     0        -        2       1
-1    sum               int16     0        -        3       1
+0    i                 int16     0        -        1       1
+1    sum               int16     0        -        2       5

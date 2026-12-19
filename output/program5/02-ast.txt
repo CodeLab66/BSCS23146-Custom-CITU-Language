@@ -1,7 +1,0 @@
-Program @1:37
-  Block @2:1
-    Declaration x : int16 @3:5
-    Assignment x @4:5
-      Number 5 @4:14
-  Assignment x @6:1
-    Number 10 @6:10
